@@ -160,9 +160,10 @@ export class TripPage {
         };
       }),
       whatWouldWork: plan.fixes.map((fix) => fix.text),
+      smallestChange: plan.change,
       cannotBeFixed: plan.blocked.map((item) => item.text),
       papers: ok ? this.todo() : [],
-      note: "Kitebird Air, Noordvogel and Hotel Lindenpoort are fictional. The border rules are the EU's. Not legal or veterinary advice.",
+      disclaimer: "Kitebird Air, Noordvogel and Hotel Lindenpoort are fictional. The border rules are the EU's. Not legal or veterinary advice.",
     };
   }
 }

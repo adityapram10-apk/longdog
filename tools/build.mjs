@@ -9,6 +9,7 @@ const root = new URL("..", import.meta.url).pathname;
 const which = process.argv[2] || "local";
 const sites = JSON.parse(readFileSync(`${root}config/sites.json`, "utf8"))[which];
 if (!sites) throw new Error(`No "${which}" in config/sites.json.`);
+const LOCAL_HELPER = "http://127.0.0.1:8795";
 const read = (path) => readFileSync(root + path, "utf8");
 const kit = (path) => read(`tools/kit/templates/${path}`);
 
@@ -28,16 +29,17 @@ const block = (name) => {
 };
 const texts = { GROUNDING: block("grounding_rules"), CRUSE: `${block("cruse_rules")}\n`, PARTNER_RULES: `${block("partner_rules").replace("website_<read_action>", "website_get_trip")}\n` };
 
-function buildSite({ id, network, front, brand, description, queries, tools, peers, primary, greeting, heading, promise, values, source, css }) {
+function buildSite({ id, network, front, brand, description, queries, tools, peers, primary, greeting, heading, promise, values, source, css, soft, chips = queries }) {
   const out = `${root}dist/${which}/${id}/`;
   rmSync(out, { recursive: true, force: true });
   mkdirSync(`${out}bridge`, { recursive: true });
   cpSync(`${root}shared/runtime`, `${out}runtime`, { recursive: true });
   cpSync(`${root}LICENSE`, `${out}LICENSE`);
   const write = (path, text) => writeFileSync(out + path, text);
-  const all = { ...sites, ...texts, ...values, ORIGIN: sites[id], ASSISTANT: fill(read("src/assistant-section.html"), { HEADING: heading, PROMISE: promise }) };
+  const all = { ...sites, ...texts, ...values, ORIGIN: sites[id], ASSISTANT: fill(read("src/assistant-section.html"), { HEADING: heading, PROMISE: promise, CHIPS: chips.map((chip) => `<button type="button">${chip}</button>`).join("") }) };
   write("index.html", fill(read(`src/${source}/index.html`), all));
-  write("style.css", `${css}\n${kit("assistant.css").replace(".assistant { margin-top: 48px; }", "").replace("height: 720px", "height: 560px").replace(/#agent-app \{[^}]*\}/, `#agent-app {\n  --ns-font: inherit;\n  --ns-bg: #ffffff;\n  --ns-fg: #1f2433;\n  --ns-primary: ${primary};\n  --ns-accent: ${primary};\n  --ns-border: #c9cfdd;\n  --ns-panelbg: #ffffff;\n  --ns-msgbg: #f1f3f8;\n  --ns-muted: #55607a;\n}`)}`);
+  write("style.css", `${css}\n${kit("assistant.css").replace(".assistant { margin-top: 48px; }", "").replace("height: 720px", "height: 560px").replace(/#agent-app \{[^}]*\}/, `#agent-app {\n  --ns-font: inherit;\n  --ns-bg: #ffffff;\n  --ns-fg: #1f2433;\n  --ns-primary: ${primary};\n  --ns-accent: ${primary};\n  --ns-border: #c9cfdd;\n  --ns-panelbg: #ffffff;\n  --ns-msgbg: #f1f3f8;\n  --ns-muted: #55607a;\n}`)}\n:root { --chat-ink: ${primary}; --chat-soft: ${soft}; }${read("src/assistant.css")}`);
+  cpSync(`${root}src/assistant-chips.js`, `${out}assistant-chips.js`);
   write(`${network}.hocon`, fill(read(`src/${source}/network.hocon`), all));
   // site.js is the kit's, with this site's greeting and no irreversible action to describe.
   write("site.js", kit("site.js")
@@ -50,6 +52,8 @@ function buildSite({ id, network, front, brand, description, queries, tools, pee
   Object.assign(manifest.networks[0], { description, sample_queries: queries });
   manifest.allowed_peers = peers;
   if (peers.length) manifest.peer_policy.note = "Calls only the partner sites in allowed_peers, after the visitor agrees.";
+  // With no visitor key, the site's own scripted helper answers (shared/helper). A key goes only to the visitor's provider.
+  manifest.llm_router = { ...manifest.llm_router, base_url: `${which === "local" ? LOCAL_HELPER : sites[id]}/api/v1`, publisher_funded: true, mock: false };
   manifest.theme.primary = primary;
   manifest.actions.agentTools = tools;
   write("agent-manifest.json", `${JSON.stringify(manifest, null, 2)}\n`);
@@ -70,7 +74,8 @@ function buildSite({ id, network, front, brand, description, queries, tools, pee
 {
   const queries = [...read("src/longdog/network.hocon").split('"sample_queries": [')[1].split("]")[0].matchAll(/"([^"]+)"/g)].map((match) => match[1]);
   const site = buildSite({
-    id: "longdog", network: "longdog", front: "longdog_guide", brand: "Longdog", source: "longdog", css: read("src/longdog/style.css"), primary: "#17306b", queries,
+    id: "longdog", network: "longdog", front: "longdog_guide", brand: "Longdog", source: "longdog", css: read("src/longdog/style.css"), primary: "#17306b", soft: "#fff3cf", queries,
+    chips: ["Ask all four stops", "Apply that change", "We live in Jakarta, not Singapore", "My airline says: Pets up to 8 kg including the carrier may travel in the cabin."],
     description: "Check whether one dog can make a whole trip, ask each stop for its rule, and find the smallest change that works.",
     tools: ["get_trip", "set_trip", "record_answer", "check_sentences"], peers: Object.keys(PARTNER_SITES).map((id) => sites[id]),
     heading: "Ask in your own words", promise: "Tell the assistant about your dog, or paste a sentence from an airline’s pet page. It can ask each stop’s own assistant, and it fills in the trip above.",
@@ -89,7 +94,7 @@ for (const [id, partner] of Object.entries(PARTNER_SITES)) {
   const stop = STOPS[id];
   const { look } = partner;
   const site = buildSite({
-    id, network: partner.network, front: `${partner.network}_agent`, brand: stop.name, source: "partner", primary: look.dark, queries: partner.queries, tools: ["get_pet_rules", "check_dog"], peers: [],
+    id, network: partner.network, front: `${partner.network}_agent`, brand: stop.name, source: "partner", primary: look.dark, soft: look.panel, queries: partner.queries, tools: ["get_pet_rules", "check_dog"], peers: [],
     css: fill(read("src/partner/style.css"), { ...look, display: look.display || look.family }), description: `Ask about ${stop.name}'s rules for dogs, and check your own dog.`,
     heading: `Ask ${stop.name}`, promise: "Ask about the dog rules, or give your dog’s details and get a check.", greeting: "Ask me about our dog rules, or tell me about your dog and I will check.",
     values: {

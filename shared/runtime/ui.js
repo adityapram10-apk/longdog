@@ -429,7 +429,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
         ? `<div class="ns-llmbadge mock" title="The default router is a deterministic mock — it ignores the model name. Add a real key + router in ⚙ settings.">⚠ MOCK LLM — no real model</div>`
         : needsByok
           ? `<div class="ns-llmbadge error" title="${escapeHtml(setupMessage)}">API key required</div>`
-        : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">LLM configured — awaiting verification</div>`}
+        : `<div class="ns-llmbadge pending" title="Configured router: ${escapeHtml(engine.top?.llm?.baseUrl || "")}. It will be verified by the first response.">${engine.publisherFundedLLM ? "Built-in helper, no AI" : "LLM configured — awaiting verification"}</div>`}
       <div class="ns-breadcrumb" id="ns-breadcrumb">${escapeHtml(location.host)}</div>
       <button class="ns-devtoggle" id="ns-devtoggle" title="Show the technical execution trace">⚙ Developer</button>
     </div>`;
@@ -564,6 +564,11 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
             }
           } else if (routingViolation) {
             // Keep the violation visible; a later successful call must not hide it.
+          } else if (/^longdog-helper/.test(ev.respModel || "")) {
+            // Changed by Longdog: the built-in helper is a script, so never call it an LLM.
+            badge.className = "ns-llmbadge pending";
+            badge.textContent = "Built-in helper, no AI";
+            badge.title = "A small script on this site answers. Add your own key below for free conversation with an AI model.";
           } else if (ev.verifiedReal || ev.respModel) {
             badge.className = "ns-llmbadge real";
             badge.textContent = `● real LLM (${ev.respModel || ev.model})`;
@@ -975,7 +980,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     el.className = "ns-msg bot ns-consent";
     el.innerHTML = trustedHtml(
       `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>` +
-      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens && !engine.publisherFundedLLM ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
       (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText.slice(0, 140))}”</div>` : "") +
       `<div class="ns-consent-actions">` +
         `<button data-d="allow">Allow</button>` +

@@ -22,8 +22,8 @@ Each site has its own origin, page, agent network, manifest and action bridge, a
 
 ## How it works
 
-1. **Without a key.** "Ask all four stops" opens each site's action bridge and reads its rules, live. Nothing about the dog is sent.
-2. **With your own AI key.** Longdog's assistant asks each site's own agent, after you agree on a card. It then puts the quoted sentence on the page.
+1. **The button.** "Ask all four stops" opens each site's action bridge and reads its rules, live. Nothing about the dog is sent.
+2. **The chat, with no key.** A small script (`shared/helper/`) takes the AI model's place and runs the same agent networks. It asks each site's own agent, after you agree on a card, and puts the quoted sentence on the page. With your own AI key, a model of your choice does this instead.
 3. **The page checks the quote.** A limit counts only if it is written in the quoted words (`shared/rule-reader.js`). Plain code then compares grams and days (`shared/pet-rules.js`).
 4. **The smallest fix.** `shared/trip-planner.js` changes the carrier, never the dog's weight, and finds the earliest date. When no change helps, it says to pick another airline or hotel.
 
@@ -36,6 +36,17 @@ Longdog shares one read, `check_sentences`, with every site: send a dog's weight
 ```json
 { "id": "cabin-weight", "fact": "dogAndCarrierKg", "atMost": 7, "says": "Cabin dogs may weigh up to 7 kg together with their carrier." }
 ```
+
+### A no-AI default for your agentic site
+
+Most agentic sites stop at "add an API key". `shared/helper/endpoint.js` is an OpenAI-style chat endpoint with a script behind it instead of a model. Point `llm_router.base_url` at it, set `publisher_funded: true`, and visitors can use your agents at once, for free. To adapt it, keep `endpoint.js` and write your own `Helper.reply({ messages, tools })`, which returns `{ text }` or `{ calls }`.
+
+## Security
+
+- **A partner's reply is data.** The script takes one quoted sentence from it and nothing else. A test feeds it a hostile reply and checks that no rule or trip detail changes.
+- **Every quote is checked.** The page refuses a sentence with no limit, or with two different ones. At the border it accepts only the EU rules it already knows.
+- **Your key stays yours.** It goes only to the provider you choose. Our endpoint refuses any request that carries one.
+- **You decide who is contacted.** Each partner needs your OK, and the card shows the exact question.
 
 ## Run it
 

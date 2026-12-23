@@ -1,5 +1,6 @@
 // in-use-line.js — the "In use" line at the top of ⚙ AI model settings.
 // Added by agentic-web. See README.md in this folder.
+// Changed by Longdog: with no key, the line names the built-in helper.
 //
 // The line names the provider, model and key the chat uses now, for any provider. It is
 // built from the applied setup, so it changes after Save and start, not while the visitor
@@ -32,7 +33,7 @@ export class InUseLine {
     if (setup.mock) return "In use: the demo mock, no real model";
     // A publisher-funded router is paid for by the site, so there is no key to show.
     if (setup.publisherFunded) {
-      return `In use: ${InUseLine.modelLabel(setup.model, setup.siteModel)} · paid for by this site, no key needed`;
+      return "In use: this site's built-in helper, a script with no AI and no key";
     }
     const key = String(setup.key || "").trim();
     if (!key || key === "demo") return "In use: no key yet";
