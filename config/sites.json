@@ -1,0 +1,16 @@
+{
+  "local": {
+    "longdog": "http://127.0.0.1:8790",
+    "kitebird": "http://localhost:8791",
+    "border": "http://localhost:8792",
+    "noordvogel": "http://localhost:8793",
+    "lindenpoort": "http://localhost:8794"
+  },
+  "live": {
+    "longdog": "https://longdog-trip.vercel.app",
+    "kitebird": "https://kitebird-air.vercel.app",
+    "border": "https://border-desk.vercel.app",
+    "noordvogel": "https://noordvogel.vercel.app",
+    "lindenpoort": "https://hotel-lindenpoort.vercel.app"
+  }
+}

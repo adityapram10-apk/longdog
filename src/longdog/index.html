@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longdog: can your dog make the whole trip?</title>
+<meta name="description" content="Longdog asks every airline, border and hotel on the way for its pet rule, shows which one says no, and finds the smallest change that gets your dog there.">
+<meta property="og:title" content="Can your dog make the whole trip?">
+<meta property="og:description" content="Longdog asks every stop before you book.">
+<meta property="og:image" content="{{ORIGIN}}/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc93c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700;800&amp;family=Instrument+Sans:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#answers">Skip to the answers</a>
+<div class="sun">
+<div class="wrap hero">
+  <header>
+    <a class="logo" href="#top" id="top">Longdog</a>
+    <nav aria-label="Main">
+      <a href="#answers">The answers</a>
+      <a href="#proof">Does it hold up?</a>
+      <a href="#assistant">Ask in your own words</a>
+    </nav>
+  </header>
+
+  <div class="opening">
+    <div class="pitch">
+      <h1>Can your dog make the whole trip?</h1>
+      <p>One flight says yes, the next says no, and you find out at the gate. Longdog asks every stop before you book.</p>
+      <button type="button" class="button navy" id="ask">Ask all four stops</button>
+      <p class="small" id="ask-note" role="status"></p>
+    </div>
+
+    <form class="card" id="trip-form" novalidate>
+      <label for="dogKg"><span id="dog-label">Mochi weighs</span><output id="dogKg-text" for="dogKg"></output></label>
+      <input id="dogKg" type="range" min="1" max="15" step="0.1">
+      <label for="carrierKg"><span>The carrier weighs</span><output id="carrierKg-text" for="carrierKg"></output></label>
+      <input id="carrierKg" type="range" min="0.4" max="4" step="0.1">
+      <label for="arrival"><span>Arriving on</span><output id="arrival-text" for="arrival"></output></label>
+      <input id="arrival" type="range" min="0" max="60" step="1">
+      <details id="more">
+        <summary id="more-label">More about Mochi</summary>
+        <div class="fields">
+          <label for="name">Name</label><input id="name" type="text" maxlength="24" autocomplete="off">
+          <label for="homeCountry">Lives in</label><select id="homeCountry"></select>
+          <label for="rabiesDate">Rabies vaccine</label><input id="rabiesDate" type="date">
+          <label for="bloodTestDate" data-blood>Blood test</label><input id="bloodTestDate" type="date" data-blood>
+          <label class="tick"><input id="chipFirst" type="checkbox"> Microchip came before the vaccine</label>
+          <label class="tick"><input id="snubNosed" type="checkbox"> Snub-nosed, like a pug</label>
+        </div>
+      </details>
+      <p class="error" id="form-error" role="alert"></p>
+      <p class="verdict" id="card-verdict"></p>
+    </form>
+  </div>
+
+  <svg id="dog" viewBox="0 0 1240 236" role="img" aria-labelledby="dog-title">
+    <title id="dog-title"></title>
+    <g id="tail"><path d="M150 116 C104 104 92 62 70 30" fill="none" stroke="#7a3412" stroke-width="20" stroke-linecap="round"/></g>
+    <rect x="172" y="150" width="38" height="80" rx="17" fill="#5c250b"/>
+    <rect id="body" x="175" y="90" width="800" height="90" fill="#7a3412"/>
+    <rect x="130" y="90" width="110" height="90" rx="45" fill="#7a3412"/>
+    <rect x="222" y="150" width="38" height="80" rx="17" fill="#7a3412"/>
+    <g id="front">
+      <rect x="930" y="150" width="38" height="80" rx="17" fill="#5c250b"/>
+      <rect x="940" y="90" width="90" height="90" rx="45" fill="#7a3412"/>
+      <rect x="976" y="150" width="38" height="80" rx="17" fill="#7a3412"/>
+    </g>
+    <g id="segments"></g>
+    <g id="head">
+      <path d="M996 176 C1000 120 1014 60 1064 40 C1104 26 1136 48 1146 66 L1202 82 C1222 88 1222 116 1200 120 L1118 126 C1092 130 1084 180 1024 180 Z" fill="#7a3412"/>
+      <path d="M1008 128 L1064 150" stroke="#17306b" stroke-width="15" stroke-linecap="round"/>
+      <circle cx="1034" cy="158" r="12" fill="#fff" stroke="#17306b" stroke-width="5"/>
+      <path d="M1060 48 C1024 50 1014 112 1036 134 C1058 146 1084 104 1080 66 Z" fill="#4a1c07"/>
+      <circle cx="1118" cy="70" r="7" fill="#1a0a02"/><ellipse cx="1206" cy="90" rx="14" ry="12" fill="#1a0a02"/>
+    </g>
+  </svg>
+
+  <ol id="answers" class="answers" aria-label="What each stop says"></ol>
+</div>
+</div>
+
+<section class="navy-band" aria-labelledby="verdict">
+  <div class="wrap split">
+    <h2 id="verdict" aria-live="polite"></h2>
+    <div>
+      <ul id="fixes" class="fixes"></ul>
+      <div class="buttons">
+        <button type="button" class="button sun-button" id="solve">Show the trip that works</button>
+        <button type="button" class="button ghost" id="calendar" hidden>Add the dates to my calendar</button>
+        <button type="button" class="button ghost" id="share">Copy a link to this trip</button>
+      </div>
+      <p class="small" id="share-note" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="white">
+  <div class="wrap thirds">
+    <div><h2>Each stop answers for itself</h2><p>The rule comes from the airline’s, border’s or hotel’s own site, in its own words. Longdog shows the sentence it used.</p></div>
+    <div><h2>Your dog’s details stay here</h2><p>The button above only collects rules. The assistant asks you before it contacts a site, and shows you the question first.</p></div>
+    <div><h2>The checking isn’t a guess</h2><p>AI may bring back a sentence. Plain code reads the limit in it and does the arithmetic, so the same trip always gets the same answer.</p></div>
+  </div>
+</section>
+
+<section id="proof" class="sky" aria-labelledby="proof-heading">
+  <div class="wrap split">
+    <div>
+      <h2 id="proof-heading">Don’t trust one good example. Try them all.</h2>
+      <p>Longdog tries thousands of trips on your own device, using the rules on this page. Each suggested fix has to work. Then it tries a carrier 0.1 kg heavier and an arrival one day earlier, and both have to fail.</p>
+      <button type="button" class="button navy" id="prove">Try them again</button>
+    </div>
+    <dl id="tally" aria-live="off">
+      <div><dt>trips tried</dt><dd id="tally-total">0</dd></div>
+      <div><dt>already fine</dt><dd id="tally-fine">0</dd></div>
+      <div><dt>fixed by the smallest change</dt><dd id="tally-fixed">0</dd></div>
+      <div><dt>told honestly to pick another stop</dt><dd id="tally-blocked">0</dd></div>
+      <div><dt>wrong</dt><dd id="tally-wrong">0</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="white"><div class="wrap">
+{{ASSISTANT}}
+</div></section>
+
+<footer class="wrap">
+  <p>Kitebird Air, Noordvogel and Hotel Lindenpoort are fictional, with real working sites:
+    <a href="{{kitebird}}/">Kitebird Air</a>, <a href="{{noordvogel}}/">Noordvogel</a>, <a href="{{lindenpoort}}/">Hotel Lindenpoort</a>.
+    <a href="{{border}}/">Border Desk</a> is an independent guide to the EU’s real rules, checked on 23 December 2026 against the <a href="https://food.ec.europa.eu/animals/live-animal-movements/dogs-cats-and-ferrets/bringing-pet-eu-non-eu-country_en">European Commission’s page</a> and <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/636/oj">Regulation (EU) 2026/636</a>.</p>
+  <p>Rules change. Confirm with each airline, hotel and your vet before you travel. This is not legal or veterinary advice.</p>
+</footer>
+
+<dialog id="own" aria-labelledby="own-heading">
+  <form id="own-form" novalidate>
+    <h2 id="own-heading">Use your own airline</h2>
+    <label for="own-name">Its name</label><input id="own-name" type="text" maxlength="40" autocomplete="off">
+    <label for="own-sentence">The sentence with its weight limit, copied from its pet page</label>
+    <textarea id="own-sentence" rows="3" maxlength="300" placeholder="Pets up to 8 kg (17 lb) including the carrier may travel in the cabin."></textarea>
+    <p id="own-result" class="small" role="status"></p>
+    <div class="buttons"><button type="submit" class="button navy" id="own-save">Use this rule</button><button type="button" class="button plain" id="own-close">Keep the old one</button></div>
+  </form>
+</dialog>
+</body>
+</html>

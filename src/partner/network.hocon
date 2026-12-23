@@ -1,0 +1,33 @@
+# {{NAME}}'s assistant. Source of truth for {{NETWORK}}.network.json. Build it with: npm run build
+{
+    "metadata": { "description": "{{DESCRIPTION}}", "sample_queries": {{QUERIES}} },
+    "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
+    "max_steps": 8,
+    "cruse": { "version": 1 },
+    "commondefs": { "replacement_strings": {
+        "site_name": "{{NAME}}",
+        "grounding_rules": """{{GROUNDING}}
+This site cannot {{CANNOT}}.
+When the visitor asks for something this site cannot do, say so plainly. Then give what the page offers instead, such as the contact details, from website_get_pet_rules.
+""",
+        "cruse_rules": """{{CRUSE}}"""
+    } },
+    "tools": [
+        {
+            "name": "{{NETWORK}}_agent",
+            "function": {
+                "description": "{{DESCRIPTION}}",
+                "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "The request in plain language." } }, "required": ["request"] }
+            },
+            "instructions": """
+You are the assistant on the {site_name} website. {{ROLE}}
+{grounding_rules}
+How to work:
+- When asked for a rule or a limit, give the site's exact sentence in quotation marks, word for word, from the result.
+- When asked about one dog, let the site check it and report its answer. Do not compare weights or count days yourself.
+{cruse_rules}
+""",
+            "tools": ["website_get_pet_rules", "website_check_dog"]
+        }
+    ]
+}

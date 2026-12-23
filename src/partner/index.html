@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{NAME}}: {{TITLE}}</title>
+<meta name="description" content="{{LEAD}}">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="agent-manifest" href="agent-manifest.json">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family={{FONT}}&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<header><strong>{{NAME}}</strong><nav aria-label="Main"><a href="#check">Check your dog</a><a href="#assistant">Ask us</a></nav></header>
+<main>
+  <section class="hero">
+    <div><h1>{{TITLE}}</h1><p>{{LEAD}}</p></div>
+    {{ART}}
+  </section>
+  <section class="rules" aria-labelledby="rules-heading"><h2 id="rules-heading">The rules</h2><ul id="rules"></ul>{{SOURCE}}</section>
+  <form id="check" novalidate><h2>Check your dog</h2><div class="fields">{{FORM}}</div><button type="submit">Check</button><p id="answer" role="status"></p></form>
+  <p id="contact">{{CONTACT}}</p>
+{{ASSISTANT}}
+</main>
+<footer><p>{{NOTE}} See the whole trip on <a href="{{longdog}}/">Longdog</a>.</p></footer>
+</body>
+</html>

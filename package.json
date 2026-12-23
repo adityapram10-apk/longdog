@@ -1,0 +1,13 @@
+{
+  "name": "longdog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node tools/build.mjs local",
+    "build:live": "node tools/build.mjs live",
+    "start": "node tools/build.mjs local && node tools/serve.mjs",
+    "test": "node tools/build.mjs local && node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,33 @@
+:root { --bg: {{bg}}; --ink: {{ink}}; --main: {{main}}; --dark: {{dark}}; --panel: {{panel}}; --body: {{family}}, system-ui, sans-serif; --display: {{display}}, serif; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/1.5 var(--body); }
+header, main, footer { max-width: 1040px; margin: 0 auto; padding-inline: clamp(20px, 4vw, 40px); }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-block: 26px; font-size: 17px; }
+header strong { font: 800 22px/1.2 var(--display); }
+nav { display: flex; gap: 24px; }
+a { color: inherit; text-underline-offset: 3px; }
+a:hover { color: var(--dark); }
+:focus-visible { outline: 3px solid var(--main); outline-offset: 3px; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-block: 24px 48px; }
+h1, h2, p, ul { margin: 0; }
+h1 { font: 800 clamp(42px, 6.4vw, 76px)/1 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.hero p { margin-top: 18px; font-size: 20px; max-width: 44ch; }
+.hero svg { width: 100%; height: auto; }
+h2 { font: 800 28px/1.15 var(--display); }
+.rules ul { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 12px; font-size: 23px; line-height: 1.35; font-weight: 600; }
+.rules p { margin-top: 14px; font-size: 16px; }
+#check { margin-top: 48px; padding: 28px; border-radius: 18px; background: var(--panel); }
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 20px; align-items: end; margin: 16px 0 20px; }
+.fields label { display: grid; gap: 6px; font-size: 16px; font-weight: 600; }
+.fields .tick { display: flex; align-items: center; gap: 10px; min-height: 46px; }
+.tick input { width: 20px; height: 20px; accent-color: var(--dark); }
+input:not([type=checkbox]), select { width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 8px; background: #fff; color: inherit; font: inherit; }
+#check button { min-height: 48px; padding: 0 28px; border: 0; border-radius: 8px; background: var(--dark); color: #fff; font: 600 18px/1 var(--body); cursor: pointer; }
+#answer { min-height: 27px; margin-top: 14px; font-weight: 600; }
+.no { color: #8f1210; }
+#contact { margin-top: 28px; }
+.assistant { margin-top: 56px; }
+.assistant > p { margin-top: 8px; max-width: 68ch; }
+#agent-app { margin-top: 20px; }
+footer { padding-block: 40px 56px; font-size: 16px; }
+@media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .hero svg { max-width: 240px; } .rules ul { font-size: 20px; } }

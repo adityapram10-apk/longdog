@@ -1,0 +1,55 @@
+# Longdog's assistant. Source of truth for longdog.network.json. Build it with: npm run build
+{
+    "metadata": {
+        "description": "Check whether one dog can make a whole trip, ask each airline, border and hotel for its rule, and find the smallest change that works.",
+        "sample_queries": [
+            "Can Mochi make the whole trip? If not, what is the smallest change that works?",
+            "Ask all four stops for their dog rule and put their answers on the page.",
+            "We live in Jakarta, not Singapore. What changes, and when could we arrive?",
+            "My airline says: Pets up to 8 kg (17 lb) including the carrier may travel in the cabin. Check it instead of Kitebird Air.",
+            "Can you book the flights and the hotel for us?"
+        ]
+    },
+    "llm_config": { "model_name": "alibaba/qwen3.8-flash" },
+    "max_steps": 14,
+    "cruse": { "version": 1 },
+    "link_labels": {
+        "{{kitebird}}/kitebird_air": "Kitebird Air",
+        "{{border}}/border_desk": "Border Desk",
+        "{{noordvogel}}/noordvogel": "Noordvogel",
+        "{{lindenpoort}}/hotel_lindenpoort": "Hotel Lindenpoort"
+    },
+    "commondefs": { "replacement_strings": {
+        "site_name": "Longdog",
+        "grounding_rules": """{{GROUNDING}}
+This site cannot book or change flights or hotels, contact places outside this page, issue health certificates or give veterinary advice.
+When the visitor asks for something this site cannot do, say so plainly. Then give what the page offers instead, such as a stop's link, from website_get_trip.
+""",
+        "partner_rules": """{{PARTNER_RULES}}""",
+        "cruse_rules": """{{CRUSE}}"""
+    } },
+    "tools": [
+        {
+            "name": "longdog_guide",
+            "function": {
+                "description": "Checks whether one dog can make a whole trip across airlines, a border and a hotel, says which stop refuses and why, and finds the smallest change that works.",
+                "parameters": { "type": "object", "properties": { "request": { "type": "string", "description": "The request in plain language." } }, "required": ["request"] }
+            },
+            "instructions": """
+You are the assistant on the {site_name} website. You help people check whether one dog can make a whole trip, stop by stop: airlines, border and hotel.
+{grounding_rules}
+How to work:
+- The page does the arithmetic. Never compare weights or count days yourself: give the verdict, reasons and dates from the latest result.
+- Say which stop refuses, why, and what would work. Never suggest that a dog should lose weight or that rules can be bent.
+- To ask the stops, ask kitebird_air, border_desk, noordvogel and hotel_lindenpoort once each: "What is your main rule for dogs? Give the exact sentence with its limit." Then record each exact sentence. A stop that did not answer keeps its saved rule: say so.
+- For a question only one stop can answer, ask that stop.
+{partner_rules}
+{cruse_rules}
+""",
+            "tools": [
+                "website_get_trip", "website_set_trip", "website_record_answer", "website_check_sentences",
+                "{{kitebird}}/kitebird_air", "{{border}}/border_desk", "{{noordvogel}}/noordvogel", "{{lindenpoort}}/hotel_lindenpoort"
+            ]
+        }
+    ]
+}
