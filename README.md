@@ -1,5 +1,7 @@
 # Longdog
 
+**[Try it live](https://longdog-trip.vercel.app)**
+
 **Can your dog make the whole trip?** One flight says yes, the next says no, and you find out at the gate. Longdog asks every stop on the way for its own pet rule, shows which one refuses, and finds the smallest change that gets your dog there.
 
 ![Longdog](submission/thumbnail.png)
@@ -10,11 +12,11 @@ Built for the Open Agentic Web Challenge, on the [agentic-web](https://github.co
 
 | Site | What it is |
 | --- | --- |
-| Longdog | The trip checker. Its assistant can ask the four sites below. |
-| Kitebird Air | A fictional airline. Cabin limit: 8 kg with the carrier. |
-| Border Desk | An independent guide to the EU's real entry rules for pet dogs. |
-| Noordvogel | A fictional airline. Cabin limit: 7 kg with the carrier. |
-| Hotel Lindenpoort | A fictional hotel. One dog, up to 10 kg. |
+| [Longdog](https://longdog-trip.vercel.app) | The trip checker. Its assistant can ask the four sites below. |
+| [Kitebird Air](https://kitebird-air.vercel.app) | A fictional airline. Cabin limit: 8 kg with the carrier. |
+| [Border Desk](https://border-desk-eight.vercel.app) | An independent guide to the EU's real entry rules for pet dogs. |
+| [Noordvogel](https://noordvogel.vercel.app) | A fictional airline. Cabin limit: 7 kg with the carrier. |
+| [Hotel Lindenpoort](https://hotel-lindenpoort.vercel.app) | A fictional hotel. One dog, up to 10 kg. |
 
 Each site has its own origin, page, agent network, manifest and action bridge, and works alone.
 
