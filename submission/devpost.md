@@ -25,7 +25,7 @@ Five linked open agentic websites, each on its own origin with its own agent net
 - **Border Desk**, an independent guide to the EU's real entry rules for dogs
 - **Hotel Lindenpoort**, a fictional hotel
 
-The chat works at once with no key. A small script takes the AI model's place and runs the same agent networks, consent cards included. The page says plainly that it is a script, not an AI. Visitors can add their own key to use a model instead.
+The chat works at once with no key. A small script takes the AI model's place and runs the same agent networks, consent cards included. The page says plainly that it is a script, not an AI. Visitors can add their own key to use a model instead. We have tested that path only with a scripted model, not yet with a live one.
 
 ## Security
 
